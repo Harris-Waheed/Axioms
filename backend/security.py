@@ -1,5 +1,5 @@
 import os
-from jose import jwt
+from jose import jwt, JWTError
 from dotenv import load_dotenv
 from passlib.context import CryptContext
 from datetime import datetime, timedelta, timezone
@@ -7,9 +7,9 @@ from datetime import datetime, timedelta, timezone
 env_file = load_dotenv()
 
 pwd_context = CryptContext(schemes=['bcrypt'])
-SECRET_KEY = os.getenv('VALUED')
-ALGORITHM = os.getenv('MY_ALGO')
-TOKEN_TIME = os.getenv('TIME')
+SECRET_KEY = os.getenv('MY_SECRET_KEY')
+ALGORITHM = os.getenv('ALGORITHM')
+TOKEN_TIME = 30
 
 
 def create_access_token(data: dict):

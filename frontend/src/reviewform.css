@@ -1,0 +1,297 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&display=swap");
+
+.premium-light-wrapper {
+  min-height: 100vh;
+  width: 100vw;
+  /* Soft, luxurious pearl/off-white background */
+  background-color: #f8fafc;
+  background-image: radial-gradient(circle at 50% 0%, #ffffff 0%, #f1f5f9 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  box-sizing: border-box;
+}
+
+.premium-light-card {
+  background: #ffffff;
+  width: 100%;
+  max-width: 480px;
+  border-radius: 24px;
+  padding: 3rem 2.5rem;
+  /* Ultra-soft, diffuse shadow for a floating effect */
+  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.05),
+    0 10px 20px -5px rgba(0, 0, 0, 0.02);
+  border: 1px solid #f1f5f9;
+}
+
+/* --- BRAND HEADER --- */
+.premium-brand-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2rem;
+}
+
+.brand-name {
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: #0f172a; /* Deep navy/black */
+  margin: 0;
+  /* Using a classic serif font to perfectly match your storefront logo */
+  font-family: "Playfair Display", "Georgia", "Times New Roman", serif;
+  display: flex;
+  align-items: baseline; /* Aligns the bottom of Axioms and PK */
+  gap: 4px;
+}
+
+.brand-pk {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #d4af37; /* Axioms Gold */
+  font-family: "Plus Jakarta Sans", sans-serif; /* Keep sans-serif for the PK */
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* --- TITLES --- */
+.review-titles {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.review-titles h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #1e293b;
+  margin: 0 0 0.5rem 0;
+}
+
+.review-titles p {
+  color: #64748b;
+  font-size: 0.95rem;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.premium-review-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* --- STAR RATING --- */
+.premium-rating-section {
+  text-align: center;
+  margin-bottom: 0.5rem;
+  padding: 1.5rem 0;
+  background: #f8fafc; /* Very light gray section */
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+}
+
+.stars-container {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 0.5rem;
+}
+
+.premium-star-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.premium-star-btn svg {
+  stroke: #cbd5e1; /* Light gray outline */
+  fill: transparent;
+  transition: all 0.3s ease;
+}
+
+.premium-star-btn:hover {
+  transform: scale(1.15);
+}
+
+.premium-star-btn.active svg {
+  stroke: #d4af37; /* Axioms Gold */
+  fill: #d4af37;
+  filter: drop-shadow(0 4px 6px rgba(212, 175, 55, 0.3));
+}
+
+.rating-helper {
+  display: block;
+  font-size: 0.85rem;
+  color: #64748b;
+  font-weight: 600;
+}
+
+/* --- INPUTS --- */
+.premium-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.premium-input-group label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.premium-review-form input,
+.premium-review-form textarea {
+  width: 100%;
+  padding: 1rem 1.2rem;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+}
+
+.premium-review-form input::placeholder,
+.premium-review-form textarea::placeholder {
+  color: #94a3b8;
+}
+
+.premium-review-form input:focus,
+.premium-review-form textarea:focus {
+  outline: none;
+  border-color: #d4af37;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.1);
+}
+
+/* --- BUTTON & SUCCESS SCREEN --- */
+.premium-submit-btn {
+  background: #0f172a; /* Solid deep black/slate */
+  color: #ffffff;
+  border: none;
+  padding: 1.2rem;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 20px -5px rgba(0, 0, 0, 0.2);
+  margin-top: 1rem;
+}
+
+.premium-submit-btn:hover:not(:disabled) {
+  /* On hover, switch to the luxurious Gold Gradient */
+  background: linear-gradient(135deg, #d4af37 0%, #b8860b 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 25px -5px rgba(212, 175, 55, 0.5);
+}
+
+.premium-submit-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.success-card {
+  text-align: center;
+  padding: 4rem 2rem;
+}
+
+.success-icon-gold {
+  color: #d4af37;
+  margin-bottom: 2rem;
+  filter: drop-shadow(0 10px 15px rgba(212, 175, 55, 0.2));
+}
+
+.success-card h2 {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 1rem;
+}
+
+.success-card p {
+  color: #64748b;
+  line-height: 1.6;
+  font-size: 1.05rem;
+}
+
+.success-card strong {
+  color: #0f172a;
+  font-weight: 800;
+}
+
+/* Animations */
+.slide-down {
+  animation: slideDown 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.fade-in {
+  animation: fadeIn 0.5s ease;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Mobile Adjustments */
+@media (max-width: 480px) {
+  .premium-light-card {
+    padding: 2rem 1.5rem;
+  }
+  .premium-star-btn svg {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+.success-card {
+  text-align: center;
+  padding: 4rem 2rem;
+  /* Added Flexbox to perfectly center the icon and text */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.success-icon-gold {
+  color: #d4af37;
+  margin-bottom: 2rem;
+  filter: drop-shadow(0 10px 15px rgba(212, 175, 55, 0.2));
+  /* Ensures the SVG stays centered in its own wrapper */
+  display: flex;
+  justify-content: center;
+}
+
+/* --- PREMIUM EXPIRED SCREEN STYLES --- */
+.expired-icon-rose {
+  color: #e11d48; /* Sophisticated premium rose/red */
+  margin-bottom: 2rem;
+  filter: drop-shadow(0 10px 15px rgba(225, 29, 72, 0.2));
+  /* Ensures the SVG stays centered perfectly */
+  display: flex;
+  justify-content: center;
+}

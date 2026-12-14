@@ -3,6 +3,15 @@ from typing import List
 from enum import Enum
 
 
+class Authentication(BaseModel):
+    username : str
+    password : str
+
+
+class ChangeCredentials(BaseModel):
+    old_password : str
+    new_password : str
+
 class CartItems(BaseModel):
     product_id: int
     quantity: int
@@ -43,6 +52,13 @@ class OrderAdminOut(OrderCustomerOut):
     items: List[OrderItemsAdmin]
 
 
+class OrderUpdateIn(BaseModel):
+    customer_name: str = Field(..., max_length=40)
+    customer_number: str = Field(..., max_length=13)
+    customer_city: str = Field(..., max_length=100)
+    customer_address: str = Field(..., max_length=200)
+
+
 class InventoryIn(BaseModel):
     product_name: str = Field(..., max_length=100)
     product_description: str = Field(..., max_length=1000)
@@ -72,3 +88,24 @@ class ProductStatus(str, Enum):
     ACTIVE = 'Active'
     INACTIVE = 'Inactive'
 
+
+class OrderStatus(str, Enum):
+    PENDING = 'Pending'
+    CANCEL = 'Cancelled'
+    CONFIRM = 'Confirmed'
+    SHIPPED = 'Shipped'
+    DELIVERED = 'Delivered'
+
+
+class ReviewsIn(BaseModel):
+    name: str
+    stars: int
+    description: str | None = None
+
+
+class ReviewsCustomerOut(ReviewsIn):
+    review_date: str
+
+class ReviewsAdminOut(ReviewsCustomerOut):
+    review_id : int
+    review_status : str

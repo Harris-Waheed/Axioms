@@ -47,6 +47,21 @@ AS BEGIN
 END;
 
 
+CREATE OR REPLACE PROCEDURE p_display_order(p_order_id IN VARCHAR2)
+    AS
+    p_order SYS_REFCURSOR;
+
+    BEGIN
+    OPEN p_order FOR
+        SELECT CUSTOMER_NAME, CUSTOMER_NUMBER, CUSTOMER_CITY, CUSTOMER_ADDRESS, CUSTOMER_BILL,
+               TO_CHAR(ORDER_DATE, 'DD-MM_YYYY'), ORDER_ID
+            FROM ORDERS
+                WHERE ORDER_ID = p_order_id;
+
+    DBMS_SQL.RETURN_RESULT(p_order);
+
+end;
+
 CREATE OR REPLACE PROCEDURE p_verify_order(p_order_id IN NUMBER)
 AS
     result_cur SYS_REFCURSOR;
@@ -59,6 +74,25 @@ BEGIN
 
 end;
 
+
+CREATE OR REPLACE PROCEDURE p_delete_order(p_order_id IN NUMBER)
+AS
+    BEGIN
+        DELETE FROM ORDERS
+               WHERE ORDER_ID = p_order_id;
+
+        COMMIT ;
+    end;
+
+CREATE OR REPLACE PROCEDURE p_update_order_status(p_order_id IN NUMBER, new_status IN VARCHAR2)
+AS
+BEGIN
+    update ORDERS
+    set ORDER_STATUS = new_status
+    WHERE ORDER_ID = p_order_id;
+
+    COMMIT ;
+END;
 
 CREATE OR REPLACE PROCEDURE p_display_orders(p_mode IN VARCHAR2, p_skip IN NUMBER, p_limit IN NUMBER)
 AS
@@ -98,7 +132,7 @@ BEGIN
        GROUP BY O.ORDER_ID, O.CUSTOMER_NAME, O.CUSTOMER_NUMBER, O.CUSTOMER_CITY, O.CUSTOMER_ADDRESS, O.CUSTOMER_BILL,
                TO_CHAR(ORDER_DATE, 'DD-MM-YYYY'), O.ORDER_STATUS, O.REVIEW_TOKEN, O.REVIEW_STATUS
 
-      ORDER BY O.ORDER_ID DESC
+      ORDER BY FORMATTED_DATE DESC
       OFFSET p_skip ROWS FETCH NEXT p_limit ROWS ONLY;
 
     END IF;
@@ -107,4 +141,24 @@ BEGIN
 
 end;
 
+CREATE OR REPLACE PROCEDURE p_edit_order(
+    p_order_id IN NUMBER,
+    p_name IN VARCHAR2,
+    p_number IN VARCHAR2,
+    p_city IN VARCHAR2,
+    p_address IN VARCHAR2
+)
+AS
+BEGIN
+    UPDATE ORDERS
+    SET
+    CUSTOMER_NAME = p_name,
+    CUSTOMER_NUMBER = p_number,
+    CUSTOMER_CITY = p_city,
+    CUSTOMER_ADDRESS = p_address
+    WHERE ORDER_ID = p_order_id;
+
+    COMMIT;
+
+end;
 
