@@ -36,46 +36,15 @@ backend/
 │   ├── checkout.py  Order placement, reporting and fulfillment
 │   └── reveiws.py   Review submission, moderation and tokens
 ├── Db_Script/       Oracle schema and stored procedures
+├── scripts/
+│   └── init_db.py   Schema bootstrap + first admin account
 ├── requirements.txt
 └── .env.example
 ```
 
 ## Setup
 
-### 1. Database
-
-In Oracle 21c XE, create a schema and run the scripts in order:
-
-```sql
-CREATE USER axioms IDENTIFIED BY "ChooseAStrongPassword";
-GRANT CONNECT, RESOURCE TO axioms;
-ALTER USER axioms QUOTA UNLIMITED ON USERS;
-```
-
-```bash
-sqlplus axioms/ChooseAStrongPassword@//localhost:1521/XEPDB1
-
-SQL> @Db_Script/Login.sql
-SQL> @Db_Script/Inventory.sql
-SQL> @Db_Script/Orders.sql
-SQL> @Db_Script/Order_Items.sql
-SQL> @Db_Script/Reviews.sql
-SQL> EXEC DBMS_UTILITY.COMPILE_SCHEMA(USER);
-```
-
-Create the first admin:
-
-```bash
-python -c "from passlib.context import CryptContext; print(CryptContext(schemes=['bcrypt']).hash('YourPasswordHere'))"
-```
-
-```sql
-INSERT INTO authentication (username, password)
-VALUES ('admin', '<paste-the-bcrypt-hash>');
-COMMIT;
-```
-
-### 2. API
+### 1. Dependencies
 
 ```bash
 python -m venv .venv
@@ -96,7 +65,39 @@ MY_SECRET_KEY=<long-random-secret>
 ALGORITHM=HS256
 ```
 
-Start the server:
+### 2. Database
+
+Create the application user in Oracle XE's `XEPDB1` pluggable database:
+
+> `sqlplus / as sysdba` opens the CDB root. Select the pluggable database first, or Oracle raises `ORA-65096`.
+
+```sql
+sqlplus sys/<SYS_PASSWORD>@//localhost:1521/XEPDB1 as sysdba
+
+-- Only needed if your session opened in the CDB root:
+-- ALTER SESSION SET CONTAINER = XEPDB1;
+
+CREATE USER axioms IDENTIFIED BY "ChooseAStrongPassword";
+GRANT CONNECT, RESOURCE TO axioms;
+ALTER USER axioms QUOTA UNLIMITED ON USERS;
+```
+
+With the virtual environment active, initialize the schema and create the first admin:
+
+```bash
+python scripts/init_db.py --create-admin
+```
+
+The script reads `DB_USER` / `DB_PASSWORD` from `.env`, runs `Db_Script/*.sql` in dependency order, recompiles every object, verifies that none are invalid, then prompts for the admin password.
+
+```bash
+# Non-interactive / custom connection
+python scripts/init_db.py --create-admin --admin-username admin --admin-password "YourPassword" --dsn localhost/XEPDB1
+```
+
+`Login.sql` creates the `AUTHENTICATION` table, so an admin account must be seeded once. Re-running the script updates that account instead of duplicating it.
+
+### 3. Run the API
 
 ```bash
 python main.py

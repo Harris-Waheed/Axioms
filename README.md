@@ -138,6 +138,8 @@ flowchart LR
 │   ├── database.py           Oracle connection pool
 │   ├── models.py             Pydantic models and enums
 │   ├── security.py           JWT creation, bcrypt hashing
+│   ├── scripts/
+│   │   └── init_db.py        Schema bootstrap + first admin account
 │   ├── requirements.txt      Python dependencies
 │   ├── .env.example          Backend environment template
 │   └── README.md             Backend reference
@@ -179,57 +181,11 @@ git clone https://github.com/Harris-Waheed/Axioms.git
 cd Axioms
 ```
 
-> If the repository is renamed, use its new URL.
-
-### 2. Create the database schema
-
-Connect to Oracle as a DBA and create the application user:
-
-```sql
-sqlplus sys/<SYS_PASSWORD>@//localhost:1521/XEPDB1 as sysdba
-
-CREATE USER axioms IDENTIFIED BY "ChooseAStrongPassword";
-GRANT CONNECT, RESOURCE TO axioms;
-ALTER USER axioms QUOTA UNLIMITED ON USERS;
-```
-
-Then connect as the new user and run the scripts **in this order**:
-
-```bash
-sqlplus axioms/ChooseAStrongPassword@//localhost:1521/XEPDB1
-
-SQL> @backend/Db_Script/Login.sql
-SQL> @backend/Db_Script/Inventory.sql
-SQL> @backend/Db_Script/Orders.sql
-SQL> @backend/Db_Script/Order_Items.sql
-SQL> @backend/Db_Script/Reviews.sql
-SQL> EXEC DBMS_UTILITY.COMPILE_SCHEMA(USER);
-```
-
-`Order_Items.sql` creates a foreign key to `ORDERS`, and `Orders.sql` contains a reporting procedure that reads `ORDER_ITEMS`. Running the scripts in the order above, then recompiling the schema, resolves that dependency cleanly.
-
-### 3. Create the first admin account
-
-The `AUTHENTICATION` table starts empty. Generate a bcrypt hash for your password:
-
-```bash
-python -c "from passlib.context import CryptContext; print(CryptContext(schemes=['bcrypt']).hash('YourPasswordHere'))"
-```
-
-Insert it into Oracle:
-
-```sql
-INSERT INTO authentication (username, password)
-VALUES ('admin', '<paste-the-bcrypt-hash-here>');
-COMMIT;
-```
-
-You can change this password later from the admin dashboard.
-
-### 4. Run the backend
+### 2. Set up the backend environment
 
 ```bash
 cd backend
+
 python -m venv .venv
 
 # Windows (PowerShell)
@@ -253,7 +209,59 @@ MY_SECRET_KEY=<a long random secret>
 ALGORITHM=HS256
 ```
 
-Start the API:
+### 3. Create the database schema
+
+Oracle XE 21c stores application schemas in the `XEPDB1` pluggable database. Connect as a DBA and create the application user:
+
+> `sqlplus / as sysdba` opens the CDB root by default. Select the pluggable database before creating a local user, otherwise Oracle raises `ORA-65096: invalid common user or role name`.
+
+```sql
+sqlplus sys/<SYS_PASSWORD>@//localhost:1521/XEPDB1 as sysdba
+
+-- Only needed if your session opened in the CDB root:
+-- ALTER SESSION SET CONTAINER = XEPDB1;
+
+CREATE USER axioms IDENTIFIED BY "ChooseAStrongPassword";
+GRANT CONNECT, RESOURCE TO axioms;
+ALTER USER axioms QUOTA UNLIMITED ON USERS;
+```
+
+From `backend/`, with the virtual environment active and the credentials above saved in `.env`, initialize the schema:
+
+```bash
+python scripts/init_db.py --create-admin
+```
+
+The bootstrap script:
+
+- runs `Db_Script/*.sql` in dependency order,
+- recompiles the schema and verifies that every object is valid,
+- prompts for an admin password and creates the first `admin` account with a bcrypt hash.
+
+For a non-interactive setup:
+
+```bash
+python scripts/init_db.py --create-admin --admin-username admin --admin-password "YourPassword"
+```
+
+Use `--user`, `--password` and `--dsn` to override `backend/.env` and the default `localhost/XEPDB1` DSN.
+
+<details>
+<summary>Prefer a GUI database client?</summary>
+
+Create the user as shown above, then open the five files in `backend/Db_Script` with SQL Developer, DBeaver or DataGrip and run them **as scripts** in this order: `Login.sql`, `Inventory.sql`, `Orders.sql`, `Order_Items.sql`, `Reviews.sql`. Finish with:
+
+```sql
+EXEC DBMS_UTILITY.COMPILE_SCHEMA(USER);
+```
+
+To create an admin manually, generate a hash with `passlib` and insert it into `AUTHENTICATION`.
+
+</details>
+
+> `Order_Items.sql` adds a foreign key to `ORDERS`, while `Orders.sql` contains a reporting procedure that reads `ORDER_ITEMS`. The bootstrap script handles that ordering, the final recompile, and the admin account automatically.
+
+### 4. Start the API
 
 ```bash
 python main.py
@@ -263,7 +271,7 @@ python main.py
 - API: <http://localhost:8000>
 - Interactive docs: <http://localhost:8000/docs>
 
-### 5. Run the frontend
+### 5. Start the frontend
 
 Open a second terminal:
 
